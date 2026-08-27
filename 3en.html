@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3en | بطولة الفايتات 1v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#100D0A;
+    --bg2:#17120D;
+    --surface:#1C1611;
+    --surface2:#241C15;
+    --accent:#E3A83B;
+    --accent-dim:#8a692b;
+    --danger:#B23A2E;
+    --text:#F3E9D8;
+    --muted:#9C8F7E;
+    --line:#5E4B30;
+    --bye:#3a332b;
+    --win-bg: linear-gradient(90deg,#E3A83B,#c98a26);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #241a10 0%, transparent 60%),
+      radial-gradient(1000px 700px at 100% 10%, #1c1108 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Tajawal',sans-serif;
+    min-height:100vh;
+  }
+  ::selection{background:var(--accent);color:#1a1208;}
+
+  header.top{
+    padding:28px 20px 18px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(227,168,59,.06), transparent);
+  }
+  .brand{
+    font-family:'Almarai',sans-serif;
+    font-weight:800;
+    font-size:52px;
+    letter-spacing:2px;
+    color:var(--accent);
+    text-shadow:0 0 24px rgba(227,168,59,.35);
+    margin:0;
+    display:inline-block;
+    position:relative;
+  }
+  .brand::after{
+    content:'';
+    position:absolute;
+    right:-14px; top:8px; bottom:8px; width:3px;
+    background:var(--danger);
+    box-shadow:0 0 10px var(--danger);
+    border-radius:2px;
+  }
+  .subtitle{
+    margin:6px 0 0;
+    color:var(--muted);
+    font-size:15px;
+    letter-spacing:.5px;
+  }
+  .champion-banner{
+    max-width:520px; margin:16px auto 0;
+    background:var(--win-bg);
+    color:#231703;
+    font-family:'Almarai',sans-serif;
+    font-weight:800;
+    border-radius:12px;
+    padding:12px 18px;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:18px;
+    box-shadow:0 8px 30px rgba(227,168,59,.35);
+  }
+  .champion-banner.show{display:flex;}
+
+  .controls{
+    max-width:1100px;
+    margin:18px auto 0;
+    padding:0 20px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    justify-content:center;
+  }
+  .controls .group{
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    padding:6px 6px 6px 12px;
+    border-radius:10px;
+  }
+  .controls label{font-size:13px;color:var(--muted);}
+  .controls input[type=number]{
+    width:60px; background:var(--surface2); border:1px solid var(--line);
+    color:var(--text); border-radius:6px; padding:6px 8px; font-family:'Tajawal';
+    text-align:center; font-size:14px;
+  }
+  button{
+    font-family:'Tajawal',sans-serif;
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:700;
+    transition:transform .1s ease, filter .15s ease;
+  }
+  button:hover{filter:brightness(1.12);}
+  button:active{transform:scale(.96);}
+  .btn-primary{background:var(--win-bg); color:#221701;}
+  .btn-ghost{background:transparent; color:var(--muted); border:1px solid var(--line);}
+  .btn-danger{background:transparent; color:var(--danger); border:1px solid var(--danger);}
+
+  .bracket-scroll{
+    overflow-x:auto;
+    padding:34px 20px 60px;
+  }
+  .bracket{
+    display:flex;
+    gap:46px;
+    min-width:max-content;
+    margin:0 auto;
+    justify-content:center;
+  }
+  .round{
+    display:flex;
+    flex-direction:column;
+    min-width:230px;
+  }
+  .round-title{
+    text-align:center;
+    font-family:'Almarai',sans-serif;
+    font-weight:700;
+    color:var(--accent);
+    font-size:14px;
+    letter-spacing:1px;
+    margin-bottom:16px;
+    padding-bottom:8px;
+    border-bottom:1px dashed var(--line);
+  }
+  .slots{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+  .slot{
+    flex:1;
+    display:flex;
+    align-items:center;
+    position:relative;
+    padding-left:26px;
+  }
+  .slot.no-connector{padding-left:0;}
+  .slot.top-half::after, .slot.bottom-half::after{
+    content:'';
+    position:absolute;
+    left:0;
+    width:26px;
+    border-left:2px solid var(--line);
+  }
+  .slot.top-half::after{ top:50%; height:50%; border-bottom:2px solid var(--line); border-bottom-left-radius:8px;}
+  .slot.bottom-half::after{ bottom:50%; height:50%; border-top:2px solid var(--line); border-top-left-radius:8px;}
+
+  .match{
+    width:100%;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 3px 10px rgba(0,0,0,.35);
+  }
+  .prow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:9px 10px;
+    font-size:14px;
+    gap:6px;
+    cursor:pointer;
+    transition:background .12s ease;
+  }
+  .prow:not(:last-child){border-bottom:1px solid var(--line);}
+  .prow.pending{color:var(--muted); cursor:default; font-style:italic;}
+  .prow.bye{color:var(--muted); cursor:default; background:var(--bye); font-size:12px;}
+  .prow.player:hover{background:var(--surface2);}
+  .prow.winner{background:var(--win-bg); color:#221701; font-weight:800;}
+  .prow.loser{opacity:.4; text-decoration:line-through;}
+  .pname{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;}
+  .picons{display:flex; gap:6px; flex-shrink:0;}
+  .icon-btn{
+    background:none; border:none; color:inherit; opacity:.65; padding:2px 4px; font-size:13px; border-radius:4px;
+  }
+  .icon-btn:hover{opacity:1; background:rgba(255,255,255,.08);}
+
+  .final-slot .match{border-color:var(--accent);}
+
+  .champ-col{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-width:180px;
+  }
+  .trophy{font-size:54px; margin-bottom:10px; filter:drop-shadow(0 0 14px rgba(227,168,59,.5));}
+  .champ-name{
+    font-family:'Almarai',sans-serif; font-weight:800; font-size:18px; color:var(--accent); text-align:center;
+  }
+  .champ-empty{color:var(--muted); font-size:13px; text-align:center;}
+
+  footer{
+    text-align:center; color:var(--muted); font-size:12px; padding:14px; opacity:.6;
+  }
+  .locked-note{color:var(--muted); font-size:13px; display:flex; align-items:center; gap:6px;}
+  #pinInput{
+    width:120px; background:var(--surface2); border:1px solid var(--line);
+    color:var(--text); border-radius:6px; padding:6px 8px; font-family:'Tajawal'; text-align:center; font-size:14px;
+  }
+  .pin-error{color:var(--danger); font-size:12px; margin-inline-start:6px; display:none;}
+  @media(max-width:640px){
+    .brand{font-size:36px;}
+    .round{min-width:190px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 class="brand">3en</h1>
+  <p class="subtitle">بطولة الفايتات — FiveM 1v1</p>
+  <div class="champion-banner" id="champBanner">🏆 <span id="champText"></span></div>
+</header>
+
+<div class="controls" id="lockBar">
+  <div class="group" id="unlockGroup">
+    <label>رمز التحكم</label>
+    <input type="password" id="pinInput" maxlength="12" placeholder="ادخل الرمز">
+    <button class="btn-primary" id="unlockBtn">دخول</button>
+    <span class="pin-error" id="pinError">رمز غير صحيح</span>
+  </div>
+  <span class="locked-note" id="lockedNote">🔒 وضع العرض فقط — أدخل الرمز للتحكم</span>
+</div>
+
+<div class="controls" id="adminControls" style="display:none;">
+  <div class="group">
+    <label>عدد المتسابقين</label>
+    <input type="number" id="countInput" min="2" max="128" value="36">
+    <button class="btn-primary" id="genBtn">إنشاء بطولة جديدة (أسماء افتراضية)</button>
+  </div>
+  <button class="btn-ghost" id="reloadBtn">تحديث</button>
+  <button class="btn-danger" id="resetBtn">تصفير الكل</button>
+  <button class="btn-ghost" id="changePinBtn">تغيير الرمز</button>
+  <button class="btn-ghost" id="lockBtn">🔒 قفل الآن</button>
+</div>
+
+<div class="controls" id="shuffleControls" style="display:none; max-width:640px; margin:12px auto 0; flex-direction:column; align-items:stretch;">
+  <div class="group" style="flex-direction:column; align-items:stretch; width:100%;">
+    <label style="margin-bottom:6px;">اكتب كل اسم بسطر مستقل، وبعدين اضغط "توزيع عشوائي" — بيرتب اللاعبين عشوائياً ويسوي المباريات</label>
+    <textarea id="namesInput" rows="8" placeholder="أحمد&#10;سالم&#10;فهد&#10;..." style="width:100%; background:var(--surface2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:10px; font-family:'Tajawal'; font-size:14px; resize:vertical;"></textarea>
+    <button class="btn-primary" id="shuffleBtn" style="margin-top:8px;">🎲 توزيع عشوائي وإنشاء البطولة</button>
+  </div>
+</div>
+
+<div class="bracket-scroll">
+  <div class="bracket" id="bracketRoot"></div>
+</div>
+
+<footer> © 2026 3en جميع الحقوق محفوظة. </footer>
+
+<script>
+const STORAGE_KEY = 'tournament-3en-state';
+let state = null;
+let unlocked = false;
+
+function nextPow2(n){ let p=1; while(p<n) p*=2; return Math.max(p,2); }
+
+async function hashPin(str){
+  const enc = new TextEncoder().encode(str);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function buildBracket(count, namesArray){
+  const players = {};
+  if(namesArray && namesArray.length){
+    count = namesArray.length;
+    namesArray.forEach((name,i)=>{ players[i] = { id:i, name: name }; });
+  } else {
+    count = Math.max(2, Math.min(128, Math.floor(count)));
+    for(let i=0;i<count;i++){
+      players[i] = { id:i, name: 'لاعب ' + (i+1) };
+    }
+  }
+  const size = nextPow2(count);
+  const round0Len = size/2;
+  const rounds = [];
+  const r0 = [];
+  for(let i=0;i<round0Len;i++){
+    const p1 = (2*i) < count ? 2*i : null;
+    const p2 = (2*i+1) < count ? 2*i+1 : null;
+    let winner = null;
+    if(p1!==null && p2===null) winner='p1';
+    if(p1===null && p2!==null) winner='p2';
+    r0.push({p1,p2,winner});
+  }
+  rounds.push(r0);
+  let len = round0Len/2;
+  while(len>=1){
+    const r = [];
+    for(let i=0;i<len;i++) r.push({p1:null,p2:null,winner:null});
+    rounds.push(r);
+    len = len/2;
+  }
+  const st = { players, rounds, nextId: count };
+  // propagate any round-0 auto byes forward
+  for(let r=0;r<st.rounds.length-1;r++){
+    for(let i=0;i<st.rounds[r].length;i++){
+      const m = st.rounds[r][i];
+      if(m.winner){
+        propagateForward(st, r, i);
+      }
+    }
+  }
+  return st;
+}
+
+function propagateForward(st, r, i){
+  const m = st.rounds[r][i];
+  if(!m.winner) return;
+  if(r === st.rounds.length-1) return; // champion match, nothing beyond
+  const winnerId = m[m.winner];
+  const targetR = r+1;
+  const targetI = Math.floor(i/2);
+  const targetSlot = (i%2===0) ? 'p1' : 'p2';
+  st.rounds[targetR][targetI][targetSlot] = winnerId;
+}
+
+function clearDownstream(st, r, i){
+  if(r === st.rounds.length-1) return;
+  const targetR = r+1;
+  const targetI = Math.floor(i/2);
+  const targetSlot = (i%2===0) ? 'p1' : 'p2';
+  const tm = st.rounds[targetR][targetI];
+  if(tm[targetSlot] !== null){
+    tm[targetSlot] = null;
+    if(tm.winner !== null){
+      clearDownstream(st, targetR, targetI);
+      tm.winner = null;
+    }
+  }
+}
+
+async function save(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), true);
+  }catch(e){ console.error('save failed', e); }
+}
+
+async function load(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if(res && res.value){
+      state = JSON.parse(res.value);
+      return true;
+    }
+  }catch(e){ /* not found */ }
+  return false;
+}
+
+function roundLabel(matchCount, totalRounds, roundIndex){
+  if(roundIndex === totalRounds-1) return 'النهائي';
+  if(matchCount === 2) return 'نصف النهائي';
+  if(matchCount === 4) return 'ربع النهائي';
+  return 'دور الـ' + (matchCount*2);
+}
+
+function playerName(id){
+  if(id===null || id===undefined) return null;
+  const p = state.players[id];
+  return p ? p.name : '؟';
+}
+
+function render(){
+  const root = document.getElementById('bracketRoot');
+  root.innerHTML = '';
+  const totalRounds = state.rounds.length;
+
+  state.rounds.forEach((round, r)=>{
+    const roundDiv = document.createElement('div');
+    roundDiv.className = 'round';
+
+    const title = document.createElement('div');
+    title.className = 'round-title';
+    title.textContent = roundLabel(round.length, totalRounds, r);
+    roundDiv.appendChild(title);
+
+    const slots = document.createElement('div');
+    slots.className = 'slots';
+
+    round.forEach((m, i)=>{
+      const slot = document.createElement('div');
+      const isLast = (r === totalRounds-1);
+      slot.className = 'slot' + (isLast ? ' no-connector' : (i%2===0 ? ' top-half' : ' bottom-half'));
+
+      const match = document.createElement('div');
+      match.className = 'match' + (isLast ? ' final-slot' : '');
+
+      match.appendChild(makeRow(r, i, 'p1', m));
+      match.appendChild(makeRow(r, i, 'p2', m));
+
+      slot.appendChild(match);
+      slots.appendChild(slot);
+    });
+
+    roundDiv.appendChild(slots);
+    root.appendChild(roundDiv);
+  });
+
+  // champion column
+  const champCol = document.createElement('div');
+  champCol.className = 'champ-col';
+  const finalMatch = state.rounds[state.rounds.length-1][0];
+  const champId = finalMatch.winner ? finalMatch[finalMatch.winner] : null;
+  if(champId !== null && champId !== undefined){
+    champCol.innerHTML = '<div class="trophy">🏆</div><div class="champ-name">' + escapeHtml(playerName(champId)) + '</div>';
+  } else {
+    champCol.innerHTML = '<div class="trophy" style="opacity:.25">🏆</div><div class="champ-empty">البطل يُحدد هنا</div>';
+  }
+  root.appendChild(champCol);
+
+  // champion banner
+  const banner = document.getElementById('champBanner');
+  const champText = document.getElementById('champText');
+  if(champId !== null && champId !== undefined){
+    champText.textContent = 'بطل 3en: ' + playerName(champId);
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function makeRow(r, i, slotKey, m){
+  const row = document.createElement('div');
+  const playerId = m[slotKey];
+
+  if(playerId === null || playerId === undefined){
+    row.className = 'prow pending';
+    row.innerHTML = '<span class="pname">—</span>';
+    return row;
+  }
+
+  // detect if this is a forced bye (opponent is null and this is round 0)
+  const otherKey = slotKey==='p1' ? 'p2' : 'p1';
+  const isForcedBye = (r===0) && (m[otherKey]===null) && m.winner===slotKey;
+
+  const decided = m.winner !== null;
+  const isWinner = decided && m.winner === slotKey;
+  const isLoser = decided && m.winner !== slotKey;
+
+  row.className = 'prow player' + (isWinner ? ' winner' : '') + (isLoser ? ' loser' : '');
+
+  const nameSpan = document.createElement('span');
+  nameSpan.className = 'pname';
+  nameSpan.textContent = playerName(playerId);
+  row.appendChild(nameSpan);
+
+  if(unlocked){
+    const icons = document.createElement('span');
+    icons.className = 'picons';
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'icon-btn';
+    editBtn.title = 'تعديل الاسم';
+    editBtn.textContent = '✎';
+    editBtn.onclick = (e)=>{ e.stopPropagation(); renamePlayer(playerId); };
+    icons.appendChild(editBtn);
+
+    if(!isForcedBye){
+      const rmBtn = document.createElement('button');
+      rmBtn.className = 'icon-btn';
+      rmBtn.title = 'استبعاد اللاعب';
+      rmBtn.textContent = '✕';
+      rmBtn.onclick = (e)=>{ e.stopPropagation(); withdrawPlayer(r,i,slotKey); };
+      icons.appendChild(rmBtn);
+    }
+
+    row.appendChild(icons);
+
+    if(!isForcedBye && m[otherKey] !== null){
+      row.onclick = ()=> toggleWinner(r,i,slotKey);
+    } else if(isForcedBye){
+      row.title = 'صعد تلقائياً (لا يوجد خصم)';
+    }
+  }
+
+  return row;
+}
+
+function toggleWinner(r,i,slotKey){
+  const m = state.rounds[r][i];
+  if(m.p1===null || m.p2===null) return;
+  if(m.winner === slotKey){
+    clearDownstream(state, r, i);
+    m.winner = null;
+  } else {
+    clearDownstream(state, r, i);
+    m.winner = slotKey;
+    propagateForward(state, r, i);
+  }
+  save(); render();
+}
+
+function renamePlayer(playerId){
+  const current = state.players[playerId] ? state.players[playerId].name : '';
+  const newName = prompt('اسم اللاعب:', current);
+  if(newName !== null && newName.trim() !== ''){
+    state.players[playerId].name = newName.trim();
+    save(); render();
+  }
+}
+
+function withdrawPlayer(r,i,slotKey){
+  const m = state.rounds[r][i];
+  const playerId = m[slotKey];
+  if(playerId === null) return;
+  const name = playerName(playerId);
+  if(!confirm('هل تريد استبعاد "' + name + '" من هذه المباراة؟')) return;
+
+  if(m.winner === slotKey){
+    clearDownstream(state, r, i);
+    m.winner = null;
+  }
+  m[slotKey] = null;
+  const otherKey = slotKey==='p1' ? 'p2' : 'p1';
+  if(m[otherKey] !== null){
+    m.winner = otherKey;
+    propagateForward(state, r, i);
+  } else {
+    m.winner = null;
+  }
+  save(); render();
+}
+
+function updateLockUI(){
+  document.getElementById('lockBar').style.display = unlocked ? 'none' : 'flex';
+  document.getElementById('adminControls').style.display = unlocked ? 'flex' : 'none';
+  document.getElementById('shuffleControls').style.display = unlocked ? 'flex' : 'none';
+}
+
+async function tryUnlock(){
+  const val = document.getElementById('pinInput').value;
+  const h = await hashPin(val);
+  if(h === state.adminPinHash){
+    unlocked = true;
+    document.getElementById('pinError').style.display = 'none';
+    document.getElementById('pinInput').value = '';
+    updateLockUI();
+    render();
+  } else {
+    document.getElementById('pinError').style.display = 'inline';
+  }
+}
+
+function lockNow(){
+  unlocked = false;
+  updateLockUI();
+  render();
+}
+
+async function changePin(){
+  const newPin = prompt('اكتب رمز التحكم الجديد:', '');
+  if(newPin !== null && newPin.trim() !== ''){
+    state.adminPinHash = await hashPin(newPin.trim());
+    await save();
+    alert('تم تغيير الرمز.');
+  }
+}
+
+async function init(){
+  const found = await load();
+  if(!found){
+    state = buildBracket(36);
+    state.adminPinHash = await hashPin('2580');
+    await save();
+  } else if(!state.adminPinHash){
+    // migrate old plaintext pin (or set default) to a hash, never store it in plain text again
+    const legacy = state.adminPin || '2580';
+    state.adminPinHash = await hashPin(legacy);
+    delete state.adminPin;
+    await save();
+  }
+  document.getElementById('countInput').value = Object.keys(state.players).length;
+  updateLockUI();
+  render();
+}
+
+document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
+document.getElementById('pinInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryUnlock(); });
+document.getElementById('lockBtn').addEventListener('click', lockNow);
+document.getElementById('changePinBtn').addEventListener('click', changePin);
+
+document.getElementById('genBtn').addEventListener('click', async ()=>{
+  const n = parseInt(document.getElementById('countInput').value, 10) || 25;
+  if(!confirm('سيتم إنشاء بطولة جديدة بـ ' + n + ' لاعب وحذف البطولة الحالية. متابعة؟')) return;
+  const oldHash = state.adminPinHash;
+  state = buildBracket(n);
+  state.adminPinHash = oldHash;
+  await save();
+  render();
+});
+
+document.getElementById('reloadBtn').addEventListener('click', async ()=>{
+  await load();
+  render();
+});
+
+document.getElementById('resetBtn').addEventListener('click', async ()=>{
+  if(!confirm('تصفير كامل — سيتم مسح كل النتائج والأسماء. متابعة؟')) return;
+  const n = parseInt(document.getElementById('countInput').value, 10) || 25;
+  const oldHash = state.adminPinHash;
+  state = buildBracket(n);
+  state.adminPinHash = oldHash;
+  await save();
+  render();
+});
+
+document.getElementById('shuffleBtn').addEventListener('click', async ()=>{
+  const raw = document.getElementById('namesInput').value;
+  const names = raw.split('\n').map(s=>s.trim()).filter(s=>s.length>0);
+  if(names.length < 2){
+    alert('اكتب أسماء لاعبين (اثنين على الأقل) كل اسم بسطر مستقل.');
+    return;
+  }
+  if(!confirm('سيتم توزيع ' + names.length + ' لاعب عشوائياً وإنشاء بطولة جديدة تحل محل الحالية. متابعة؟')) return;
+  const shuffled = shuffleArray(names);
+  const oldHash = state.adminPinHash;
+  state = buildBracket(null, shuffled);
+  state.adminPinHash = oldHash;
+  await save();
+  document.getElementById('countInput').value = shuffled.length;
+  document.getElementById('namesInput').value = '';
+  render();
+});
+
+init();
+</script>
+</body>
+</html>
